@@ -1,0 +1,1 @@
+(program (func void f (params (param int a) (param bool b)) (block (var int x) (var int y 5) (while (< a y) (print a)) (return))))

@@ -1,0 +1,1 @@
+void f(int a, bool b) { int x; int y = 5; while (a < y) print(a); return; }
