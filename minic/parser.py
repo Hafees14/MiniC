@@ -56,8 +56,7 @@ class Parser:
         # Take parentheses and braces
         self.expect("LPAREN")
         self.expect("RPAREN")
-        self.expect("LBRACE")
-        self.expect("RBRACE")
+        body = self.block()
 
         # Build the function syntax tree
         return [
@@ -65,9 +64,25 @@ class Parser:
             type_tok.text,
             name_tok.text,
             ["params"],
-            ["block"]
+            body
         ]
 
+    def block(self):
+        self.expect("LBRACE")
+        tree = ["block"]
 
+        while self.peek().kind not in ("RBRACE", "EOF"):
+            tree.append(self.statement())
+
+        self.expect("RBRACE")
+        return tree
+
+    def statement(self):
+        if self.peek().kind == "LBRACE":
+            return self.block()
+
+        tok = self.peek()
+        raise MiniCError(tok.line, "expected statement")
+    
 def parse(tokens: list[Token]):
     return Parser(tokens).program()
