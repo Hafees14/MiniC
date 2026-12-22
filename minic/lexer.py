@@ -23,6 +23,7 @@ class Token:
 
 
 
+
 def tokenize(src: str) -> list[Token]:
     """Return the tokens of src, ending with an EOF token.
 
@@ -32,6 +33,7 @@ def tokenize(src: str) -> list[Token]:
     tokens = []
     i, line = 0, 1
     # TODO: your lexer here
+
     while i < len(src):
         c = src[i]
 
@@ -63,17 +65,52 @@ def tokenize(src: str) -> list[Token]:
             text = src[start:i]
             tokens.append(Token("NUM", text, line))
 
-        # Division operator and single-line comments
+        # Division and comments
         elif c == "/":
             if i + 1 < len(src) and src[i + 1] == "/":
+                # Single-line comment
                 while i < len(src) and src[i] != "\n":
                     i += 1
+
+            elif i + 1 < len(src) and src[i + 1] == "*":
+                # Multi-line block comment
+                start_line = line
+                i += 2
+
+                while i < len(src) and src[i:i + 2] != "*/":
+                    if src[i] == "\n":
+                        line += 1
+                    i += 1
+
+                if i >= len(src):
+                    raise MiniCError(start_line, "Unterminated block comment")
+
+                # Skip closing */
+                i += 2
+
             else:
                 tokens.append(Token("SLASH", "/", line))
                 i += 1
 
+        # Logical AND operator
+        elif c == "&":
+            if i + 1 < len(src) and src[i + 1] == "&":
+                tokens.append(Token("AND", "&&", line))
+                i += 2
+            else:
+                raise MiniCError(line, f"Unexpected character: {c}")
+
+        # Logical OR operator
+        elif c == "|":
+            if i + 1 < len(src) and src[i + 1] == "|":
+                tokens.append(Token("OR", "||", line))
+                i += 2
+            else:
+                raise MiniCError(line, f"Unexpected character: {c}")
+
         # Operators and punctuation
-        elif c in "+-*=;(){}<>!,":
+        elif c in "+-*=;(){}<>!%,":
+
             if c == "=":
                 if i + 1 < len(src) and src[i + 1] == "=":
                     tokens.append(Token("EQ", "==", line))
@@ -111,6 +148,7 @@ def tokenize(src: str) -> list[Token]:
                     "+": "PLUS",
                     "-": "MINUS",
                     "*": "STAR",
+                    "%": "PERCENT",
                     ";": "SEMI",
                     "(": "LPAREN",
                     ")": "RPAREN",
@@ -130,3 +168,4 @@ def tokenize(src: str) -> list[Token]:
     tokens.append(Token("EOF", "", line))
 
     return tokens
+
