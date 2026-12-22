@@ -110,6 +110,31 @@ class Parser:
 
     def expr(self):
         return self.primary()
+
+    def term(self):
+        left = self.primary()
+
+        while self.peek().kind in ("STAR", "SLASH", "PERCENT"):
+            op = self.peek()
+            self.pos += 1
+            right = self.primary()
+            left = [op.text, left, right]
+
+        return left
+
+    def additive(self):
+        left = self.term()
+
+        while self.peek().kind in ("PLUS", "MINUS"):
+            op = self.peek()
+            self.pos += 1
+            right = self.term()
+            left = [op.text, left, right]
+
+        return left
+
+    def expr(self):
+        return self.additive()
     
 def parse(tokens: list[Token]):
     return Parser(tokens).program()
