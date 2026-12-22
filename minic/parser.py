@@ -81,8 +81,35 @@ class Parser:
         if self.peek().kind == "LBRACE":
             return self.block()
 
+        # Parse print statement
+        if self.peek().kind == "PRINT":
+            self.expect("PRINT")
+            self.expect("LPAREN")
+            value = self.expr()
+            self.expect("RPAREN")
+            self.expect("SEMI")
+            return ["print", value]
+
+        # Parse return statement
+        if self.peek().kind == "RETURN":
+            self.expect("RETURN")
+            tree = ["return"]
+
+            if self.peek().kind != "SEMI":
+                tree.append(self.expr())
+
+            self.expect("SEMI")
+            return tree
+
         tok = self.peek()
         raise MiniCError(tok.line, "expected statement")
+
+    def primary(self):
+        tok = self.expect("NUM")
+        return tok.text
+
+    def expr(self):
+        return self.primary()
     
 def parse(tokens: list[Token]):
     return Parser(tokens).program()
