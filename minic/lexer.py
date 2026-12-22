@@ -22,6 +22,7 @@ class Token:
     line: int      # line on which the token starts (from 1)
 
 
+
 def tokenize(src: str) -> list[Token]:
     """Return the tokens of src, ending with an EOF token.
 
@@ -31,4 +32,101 @@ def tokenize(src: str) -> list[Token]:
     tokens = []
     i, line = 0, 1
     # TODO: your lexer here
-    raise MiniCError(line, "lexer not written yet")
+    while i < len(src):
+        c = src[i]
+
+        # Skip whitespace
+        if c in " \t\r":
+            i += 1
+
+        # Track line numbers
+        elif c == "\n":
+            line += 1
+            i += 1
+
+        # Identify keywords and identifiers
+        elif c.isalpha() or c == "_":
+            start = i
+            while i < len(src) and (src[i].isalnum() or src[i] == "_"):
+                i += 1
+
+            text = src[start:i]
+            kind = KEYWORDS.get(text, "ID")
+            tokens.append(Token(kind, text, line))
+
+        # Identify integer numbers
+        elif c.isdigit():
+            start = i
+            while i < len(src) and src[i].isdigit():
+                i += 1
+
+            text = src[start:i]
+            tokens.append(Token("NUM", text, line))
+
+        # Division operator and single-line comments
+        elif c == "/":
+            if i + 1 < len(src) and src[i + 1] == "/":
+                while i < len(src) and src[i] != "\n":
+                    i += 1
+            else:
+                tokens.append(Token("SLASH", "/", line))
+                i += 1
+
+        # Operators and punctuation
+        elif c in "+-*=;(){}<>!,":
+            if c == "=":
+                if i + 1 < len(src) and src[i + 1] == "=":
+                    tokens.append(Token("EQ", "==", line))
+                    i += 2
+                else:
+                    tokens.append(Token("ASSIGN", "=", line))
+                    i += 1
+
+            elif c == "<":
+                if i + 1 < len(src) and src[i + 1] == "=":
+                    tokens.append(Token("LE", "<=", line))
+                    i += 2
+                else:
+                    tokens.append(Token("LT", "<", line))
+                    i += 1
+
+            elif c == ">":
+                if i + 1 < len(src) and src[i + 1] == "=":
+                    tokens.append(Token("GE", ">=", line))
+                    i += 2
+                else:
+                    tokens.append(Token("GT", ">", line))
+                    i += 1
+
+            elif c == "!":
+                if i + 1 < len(src) and src[i + 1] == "=":
+                    tokens.append(Token("NE", "!=", line))
+                    i += 2
+                else:
+                    tokens.append(Token("NOT", "!", line))
+                    i += 1
+
+            else:
+                kind_map = {
+                    "+": "PLUS",
+                    "-": "MINUS",
+                    "*": "STAR",
+                    ";": "SEMI",
+                    "(": "LPAREN",
+                    ")": "RPAREN",
+                    "{": "LBRACE",
+                    "}": "RBRACE",
+                    ",": "COMMA"
+                }
+
+                tokens.append(Token(kind_map[c], c, line))
+                i += 1
+
+        # Invalid character
+        else:
+            raise MiniCError(line, f"Unexpected character: {c}")
+
+    # Add EOF token
+    tokens.append(Token("EOF", "", line))
+
+    return tokens
