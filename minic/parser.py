@@ -105,19 +105,41 @@ class Parser:
         raise MiniCError(tok.line, "expected statement")
 
     def primary(self):
-        tok = self.expect("NUM")
-        return tok.text
+        tok = self.peek()
+
+        if tok.kind in ("NUM", "ID", "TRUE", "FALSE"):
+            self.pos += 1
+            return tok.text
+
+        if tok.kind == "LPAREN":
+            self.expect("LPAREN")
+            value = self.expr()
+            self.expect("RPAREN")
+            return value
+
+        raise MiniCError(tok.line, "expected expression")
+
+    def unary(self):
+        if self.peek().kind == "MINUS":
+            self.expect("MINUS")
+            return ["neg", self.unary()]
+
+        if self.peek().kind == "NOT":
+            self.expect("NOT")
+            return ["!", self.unary()]
+
+        return self.primary()
 
     def expr(self):
         return self.primary()
 
     def term(self):
-        left = self.primary()
+        left = self.unary()
 
         while self.peek().kind in ("STAR", "SLASH", "PERCENT"):
             op = self.peek()
             self.pos += 1
-            right = self.primary()
+            right = self.unary()
             left = [op.text, left, right]
 
         return left
