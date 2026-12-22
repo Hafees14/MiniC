@@ -130,9 +130,6 @@ class Parser:
 
         return self.primary()
 
-    def expr(self):
-        return self.primary()
-
     def term(self):
         left = self.unary()
 
@@ -155,8 +152,53 @@ class Parser:
 
         return left
 
+    def relational(self):
+        left = self.additive()
+
+        while self.peek().kind in ("LT", "LE", "GT", "GE"):
+            op = self.peek()
+            self.pos += 1
+            right = self.additive()
+            left = [op.text, left, right]
+
+        return left
+
+    def equality(self):
+        left = self.relational()
+
+        while self.peek().kind in ("EQ", "NE"):
+            op = self.peek()
+            self.pos += 1
+            right = self.relational()
+            left = [op.text, left, right]
+
+        return left
+
+    def and_expr(self):
+        left = self.equality()
+
+        while self.peek().kind == "AND":
+            op = self.peek()
+            self.pos += 1
+            right = self.equality()
+            left = [op.text, left, right]
+
+        return left
+
+    def or_expr(self):
+        left = self.and_expr()
+
+        while self.peek().kind == "OR":
+            op = self.peek()
+            self.pos += 1
+            right = self.and_expr()
+            left = [op.text, left, right]
+
+        return left
+
     def expr(self):
-        return self.additive()
-    
+        return self.or_expr()
+
+
 def parse(tokens: list[Token]):
     return Parser(tokens).program()
