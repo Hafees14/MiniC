@@ -1,3 +1,4 @@
+
 """TH1, part 2: the parser (SPEC.md, section 2).
 
 A recursive-descent parser: one method per grammar rule, choosing what to do
@@ -31,7 +32,41 @@ class Parser:
     def program(self):
         """program = { function } EOF ;"""
         # TODO: your parser here, one method per rule
-        raise MiniCError(self.peek().line, "parser not written yet")
+        tree = ["program"]
+
+        while self.peek().kind != "EOF":
+            tree.append(self.function())
+
+        return tree
+
+    def function(self):
+        """Parse a function with an empty parameter list and body."""
+
+        # Check whether the return type is valid
+        if self.peek().kind not in ("INT", "BOOL", "VOID"):
+            tok = self.peek()
+            raise MiniCError(tok.line, "expected function type")
+
+        # Take the return type
+        type_tok = self.expect(self.peek().kind)
+
+        # Take the function name
+        name_tok = self.expect("ID")
+
+        # Take parentheses and braces
+        self.expect("LPAREN")
+        self.expect("RPAREN")
+        self.expect("LBRACE")
+        self.expect("RBRACE")
+
+        # Build the function syntax tree
+        return [
+            "func",
+            type_tok.text,
+            name_tok.text,
+            ["params"],
+            ["block"]
+        ]
 
 
 def parse(tokens: list[Token]):
