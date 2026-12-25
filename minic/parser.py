@@ -101,11 +101,28 @@ class Parser:
             self.expect("SEMI")
             return tree
 
-        tok = self.peek()
-        raise MiniCError(tok.line, "expected statement")
-
+        value = self.expr()
+        self.expect("SEMI")
+        return ["expr", value]
+    
     def primary(self):
         tok = self.peek()
+
+        if tok.kind == "ID" and self.peek(1).kind == "LPAREN":
+            name = self.expect("ID")
+            self.expect("LPAREN")
+
+            call = ["call", name.text]
+
+            if self.peek().kind != "RPAREN":
+                call.append(self.expr())
+
+                while self.peek().kind == "COMMA":
+                    self.expect("COMMA")
+                    call.append(self.expr())
+
+            self.expect("RPAREN")
+            return call
 
         if tok.kind in ("NUM", "ID", "TRUE", "FALSE"):
             self.pos += 1
@@ -197,6 +214,11 @@ class Parser:
         return left
 
     def expr(self):
+        if self.peek().kind == "ID" and self.peek(1).kind == "ASSIGN":
+            name = self.expect("ID")
+            self.expect("ASSIGN")
+            return ["=", name.text, self.expr()]
+
         return self.or_expr()
 
 
