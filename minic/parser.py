@@ -53,8 +53,32 @@ class Parser:
         # Take the function name
         name_tok = self.expect("ID")
 
-        # Take parentheses and braces
         self.expect("LPAREN")
+
+        params = ["params"]
+
+        if self.peek().kind != "RPAREN":
+            while True:
+                if self.peek().kind not in ("INT", "BOOL", "VOID"):
+                    tok = self.peek()
+                    raise MiniCError(tok.line, "expected parameter type")
+
+                param_type = self.peek()
+                self.pos += 1
+
+                param_name = self.expect("ID")
+
+                params.append([
+                    "param",
+                    param_type.text,
+                    param_name.text
+                ])
+
+                if self.peek().kind != "COMMA":
+                    break
+
+                self.expect("COMMA")
+
         self.expect("RPAREN")
         body = self.block()
 
@@ -63,7 +87,7 @@ class Parser:
             "func",
             type_tok.text,
             name_tok.text,
-            ["params"],
+            params,
             body
         ]
 
@@ -101,6 +125,45 @@ class Parser:
             self.expect("SEMI")
             return tree
 
+        if self.peek().kind == "WHILE":
+            self.expect("WHILE")
+            self.expect("LPAREN")
+            condition = self.expr()
+            self.expect("RPAREN")
+            body = self.statement()
+
+            return ["while", condition, body]
+
+        if self.peek().kind == "IF":
+            self.expect("IF")
+            self.expect("LPAREN")
+            condition = self.expr()
+            self.expect("RPAREN")
+            then_part = self.statement()
+
+            tree = ["if", condition, then_part]
+
+            if self.peek().kind == "ELSE":
+                self.expect("ELSE")
+                tree.append(self.statement())
+
+            return tree
+
+        if self.peek().kind in ("INT", "BOOL", "VOID"):
+            type_tok = self.peek()
+            self.pos += 1
+
+            name_tok = self.expect("ID")
+
+            tree = ["var", type_tok.text, name_tok.text]
+
+            if self.peek().kind == "ASSIGN":
+                self.expect("ASSIGN")
+                tree.append(self.expr())
+
+            self.expect("SEMI")
+            return tree
+        
         value = self.expr()
         self.expect("SEMI")
         return ["expr", value]
