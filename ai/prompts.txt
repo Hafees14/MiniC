@@ -1,0 +1,25 @@
+Write a lexer and a recursive-descent parser for MiniC in Python 3.9+,
+following the attached SPEC.md exactly. No external libraries.
+Give me three files: main.py, lexer.py and parser.py.
+It must run as:
+  python ai/main.py tokens FILE.mc
+  python ai/main.py parse FILE.mc
+Print output and errors exactly as section 3 says.
+
+
+
+
+
+I'll write the three files, then test them against the hard cases in the spec.
+
+Here are your three files: main.py, lexer.py and parser.py. Put them together in your ai/ folder.
+
+I tried them on many of the hard cases in section 4, and the output matched the spec. I tested with the Python here, not 3.9 in particular, and I haven't run your 45 local tests. Please run those on this version too.
+
+Things to know, for your report:
+
+File name clash: Python 3.9 has its own old module called parser. On some computers, such as Windows, import parser can load that one instead of yours. So main.py loads your parser.py by its file path.
+Which error comes first: the whole file is split into tokens before parsing starts. So a bad character late in the file is reported before an earlier syntax error. The spec says "first lexical or syntax error", which could be read either way. Check that your hand-written version does the same.
+Very long input: the tree is printed without recursion, so a long sum like 1+1+1+... doesn't crash it.
+
+If you compare the two versions, try the same broken files on both and see where the line numbers differ. That would give you something real to write about.
