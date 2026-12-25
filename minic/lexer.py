@@ -47,9 +47,9 @@ def tokenize(src: str) -> list[Token]:
             i += 1
 
         # Identify keywords and identifiers
-        elif c.isalpha() or c == "_":
+        elif c.isascii() and (c.isalpha() or c == "_"):
             start = i
-            while i < len(src) and (src[i].isalnum() or src[i] == "_"):
+            while i < len(src) and src[i].isascii() and (src[i].isalnum() or src[i] == "_"):
                 i += 1
 
             text = src[start:i]
